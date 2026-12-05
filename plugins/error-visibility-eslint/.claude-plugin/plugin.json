@@ -1,0 +1,13 @@
+{
+  "name": "error-visibility-eslint",
+  "version": "0.1.0",
+  "description": "Add eslint-plugin-error-visibility to a TypeScript or JavaScript project and choose how strictly its rules fail (recommended config by default).",
+  "author": {
+    "name": "David",
+    "url": "https://github.com/davidpeled"
+  },
+  "homepage": "https://github.com/davidpeled/error-visibility-linters#ai-assistant-plugins",
+  "repository": "https://github.com/davidpeled/error-visibility-linters",
+  "license": "MIT",
+  "keywords": ["error-handling", "exceptions", "logging", "linter", "eslint"]
+}

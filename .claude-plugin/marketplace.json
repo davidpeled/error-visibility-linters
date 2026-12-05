@@ -1,0 +1,37 @@
+{
+  "name": "error-visibility-linters",
+  "description": "Skills that add the error visibility linters (ESLint, flake8, Roslyn) to your project and set how strictly they fail.",
+  "owner": {
+    "name": "David",
+    "url": "https://github.com/davidpeled"
+  },
+  "metadata": {
+    "description": "Skills that add the error visibility linters (ESLint, flake8, Roslyn) to your project and set how strictly they fail."
+  },
+  "plugins": [
+    {
+      "name": "error-visibility-eslint",
+      "source": "./plugins/error-visibility-eslint",
+      "description": "Add eslint-plugin-error-visibility to a TypeScript or JavaScript project and choose how strictly its rules fail (recommended config by default).",
+      "version": "0.1.0",
+      "category": "linting",
+      "tags": ["error-handling", "eslint", "typescript", "observability"]
+    },
+    {
+      "name": "error-visibility-python",
+      "source": "./plugins/error-visibility-python",
+      "description": "Add flake8-error-visibility (flake8 plugin or erv-lint CLI) to a Python project and choose which rules fail the run.",
+      "version": "0.1.0",
+      "category": "linting",
+      "tags": ["error-handling", "python", "flake8", "observability"]
+    },
+    {
+      "name": "error-visibility-csharp",
+      "source": "./plugins/error-visibility-csharp",
+      "description": "Add the ErrorVisibility.Analyzers NuGet package to a .NET solution and choose the diagnostic severity (default severities recommended).",
+      "version": "0.1.0",
+      "category": "linting",
+      "tags": ["error-handling", "csharp", "dotnet", "roslyn", "observability"]
+    }
+  ]
+}
