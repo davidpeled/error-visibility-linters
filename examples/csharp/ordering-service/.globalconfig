@@ -1,0 +1,11 @@
+is_global = true
+
+# The defaults fit this service, so no error_visibility.* keys are needed. Make every rule an error.
+dotnet_diagnostic.ERV000.severity = error
+dotnet_diagnostic.ERV001.severity = error
+dotnet_diagnostic.ERV002.severity = error
+dotnet_diagnostic.ERV003.severity = error
+dotnet_diagnostic.ERV004.severity = error
+dotnet_diagnostic.ERV005.severity = error
+dotnet_diagnostic.ERV006.severity = error
+dotnet_diagnostic.ERV007.severity = error
