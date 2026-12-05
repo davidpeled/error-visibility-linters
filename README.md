@@ -188,15 +188,14 @@ tick it in the PR that finishes it.
 
 ### Publish the packages
 
-None of the packages is published yet. The one-time setup is in
-[CONTRIBUTING.md](CONTRIBUTING.md#one-time-setup-maintainers).
+`eslint-plugin-error-visibility` 0.1.0 is on npm and `ErrorVisibility.Analyzers` 0.1.0 on nuget.org, both
+released with trusted publishing. The Python plugin is next; the one-time setup is in
+[CONTRIBUTING.md](CONTRIBUTING.md#python-plugin-release).
 
-- [ ] npm: publish `eslint-plugin-error-visibility` 0.1.0 with an `NPM_TOKEN` secret, then switch to trusted
-      publishing ([details](CONTRIBUTING.md#one-time-setup-maintainers)).
+- [x] npm: publish `eslint-plugin-error-visibility` 0.1.0, then switch to trusted publishing.
 - [ ] PyPI: add a pending trusted publisher for `flake8-error-visibility`, then tag `python-v0.1.0`
       ([details](CONTRIBUTING.md#python-plugin-release)).
-- [ ] nuget.org: add a trusted publishing policy for `ErrorVisibility.Analyzers`, then tag `csharp-v0.1.0`
-      ([details](CONTRIBUTING.md#c-analyzers-release)).
+- [x] nuget.org: add a trusted publishing policy for `ErrorVisibility.Analyzers`, then release `csharp-v0.1.0`.
 
 ### Rules
 

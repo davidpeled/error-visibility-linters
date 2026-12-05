@@ -164,6 +164,9 @@ Releases are automated with [Changesets](https://github.com/changesets/changeset
 
 ### One-time setup (maintainers)
 
+npm and nuget.org are set up: both 0.1.0 releases went out on 2026-12-05 and both registries now use trusted
+publishing, with no stored token. The steps below are kept as a record and for setting up a fork.
+
 1. **Create the repo** at `github.com/davidpeled/error-visibility-linters` and push `main`
    (npm provenance checks that `repository.url` in `packages/eslint-plugin/package.json` matches).
    The first push also starts the npm release (see step 4) and tags `csharp-v0.1.0`, which starts the NuGet
@@ -185,15 +188,16 @@ Releases are automated with [Changesets](https://github.com/changesets/changeset
 
    Or apply it with the GitHub CLI: `gh api -X POST repos/davidpeled/error-visibility-linters/rulesets --input .github/rulesets/main.json`.
 
-4. **First npm publish** (the package does not exist on npm yet, and trusted publishing can only
-   be configured for an existing package):
+4. **First npm publish** (done; trusted publishing can only be configured for a package that already exists
+   on npm, so the first publish needs a token):
    - Create a granular npm access token with read and write access to packages and "bypass 2FA"
      enabled, and save it as the `NPM_TOKEN` secret of the `npm` environment
      (Settings > Environments > npm, created on the first Release run, or create it yourself).
    - Re-run the Release workflow on `main` (or merge the next "chore: version packages" PR). With no pending
      changesets it publishes `eslint-plugin-error-visibility` 0.1.0 with provenance. Its run on the very first
-     push fails until this secret exists; that is expected.
-5. **Switch to trusted publishing** (no long-lived token): on npmjs.com, open the package >
+     push fails until this secret exists; that is expected. `release.yml` no longer reads `NPM_TOKEN`; for a
+     fork, add `NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}` to the publish step's `env` for that one run.
+5. **Switch to trusted publishing** (done; no long-lived token): on npmjs.com, open the package >
    Settings > Trusted publishing > GitHub Actions, with owner `davidpeled`, repository
    `error-visibility-linters`, workflow `release.yml`, environment `npm`. Then delete the
    `NPM_TOKEN` secret and revoke the token. Optionally set "Require two-factor authentication and
@@ -217,7 +221,7 @@ Changesets only handles npm packages. To release `flake8-error-visibility`:
    an entry for it, runs the checks,
    builds, and publishes to PyPI with trusted publishing and attestations.
 
-> The first PyPI release has not happened yet. It is tracked in the
+> The first PyPI release has not happened yet (npm and nuget.org have 0.1.0). It is tracked in the
 > [README's next goals](README.md#publish-the-packages).
 
 One-time setup: on pypi.org, add a pending trusted publisher for project
