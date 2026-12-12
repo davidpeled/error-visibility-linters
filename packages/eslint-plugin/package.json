@@ -1,6 +1,6 @@
 {
   "name": "eslint-plugin-error-visibility",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "ESLint rules that keep errors visible: no swallowed or empty catches, causes kept, errors logged with their stack",
   "author": {
     "name": "David",
