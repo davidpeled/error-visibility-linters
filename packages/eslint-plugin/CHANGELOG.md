@@ -1,5 +1,11 @@
 # eslint-plugin-error-visibility
 
+## 0.1.2
+
+### Patch Changes
+
+- 21a980d: Bump `@typescript-eslint/utils` to ^8.76.0, and test against ESLint ^10.17.0.
+
 ## 0.1.1
 
 ### Patch Changes
