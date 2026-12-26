@@ -1,5 +1,11 @@
 # eslint-plugin-error-visibility
 
+## 0.1.3
+
+### Patch Changes
+
+- 508151a: Raise the `@typescript-eslint/utils` dependency to `^8.77.0`.
+
 ## 0.1.2
 
 ### Patch Changes
