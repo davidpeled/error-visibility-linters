@@ -55,7 +55,8 @@
     "test": {
       "command": "dotnet test ErrorVisibility.Analyzers.sln -c Release --no-build -p:CollectCoverage=true",
       "options": {
-        "cwd": "{projectRoot}"
+        "cwd": "{projectRoot}",
+        "env": { "VSTEST_TESTHOST_SHUTDOWN_TIMEOUT": "30000" }
       },
       "dependsOn": ["build"],
       "cache": false,

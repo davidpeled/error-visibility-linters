@@ -31,7 +31,11 @@
   </ItemGroup>
 
   <PropertyGroup>
-    <!-- Coverage gate: `dotnet test -p:CollectCoverage=true` fails below these. -->
+    <!--
+      Coverage gate: `dotnet test -p:CollectCoverage=true` fails below these. If it reports 0% for everything,
+      the test host was stopped before coverlet wrote its hits (vstest waits 100 ms). project.json sets
+      VSTEST_TESTHOST_SHUTDOWN_TIMEOUT for that.
+    -->
     <Include>[ErrorVisibility.Analyzers]*,[ErrorVisibility.Tree]*</Include>
     <Threshold>95,95</Threshold>
     <ThresholdType>line,branch</ThresholdType>
