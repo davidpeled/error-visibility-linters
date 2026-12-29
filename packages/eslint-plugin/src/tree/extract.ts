@@ -63,7 +63,8 @@ export interface Facts {
 
 const SOURCE = /\.[cm]?[jt]sx?$/;
 const NOT_SOURCE = /\.d\.[cm]?ts$/;
-const TEST = /(^|\/)__tests__\/|\.(test|spec)\.[cm]?[jt]sx?$/;
+const TEST_FOLDER = /(^|\/)__tests__\//;
+const TEST_FILE = /\.(test|spec)\.[cm]?[jt]sx?$/;
 const SKIPPED = new Set(["node_modules", "dist", "build", "coverage", "out"]);
 const TEXT_LIMIT = 160;
 const PREFIX = "error-visibility/";
@@ -77,7 +78,8 @@ export function sourceFiles(paths: readonly string[]): string[] {
       if (entry.isDirectory()) {
         if (!SKIPPED.has(entry.name) && !entry.name.startsWith(".")) walk(full);
       } else if (SOURCE.test(entry.name) && !NOT_SOURCE.test(entry.name)) {
-        if (!TEST.test(full.split(path.sep).join("/"))) found.add(full);
+        const slashed = full.split(path.sep).join("/");
+        if (!TEST_FOLDER.test(slashed) && !TEST_FILE.test(slashed)) found.add(full);
       }
     }
   };
