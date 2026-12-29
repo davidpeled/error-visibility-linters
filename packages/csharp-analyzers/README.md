@@ -64,6 +64,21 @@ dotnet_diagnostic.ERV003.severity = warning           # the usual Roslyn severit
 Each rule's options are listed on its doc page. Suppress one problem with `#pragma warning disable ERV003` or
 `[SuppressMessage("ErrorVisibility", "ERV003")]`.
 
+## Error tree
+
+![How a failed payment travels through the example service](https://github.com/davidpeled/error-visibility-linters/raw/main/docs/error-tree/csharp.png)
+
+```sh
+dnx ErrorVisibility.Tree src --error PaymentFailedException   # .NET 10 SDK; writes error-tree.html
+dotnet tool install --global ErrorVisibility.Tree             # .NET 8 or 9 SDK, then: erv-tree src
+```
+
+Draws how errors travel through the project, as a call tree on one HTML page: play an error to watch it go up to its
+handler, and click a node to open the file, function or line in your editor. It is a
+separate package, because an analyzer package cannot hold a command. The
+[docs](https://github.com/davidpeled/error-visibility-linters/tree/main/docs/error-tree) have the options, and an AI assistant skill that also follows the calls a
+parser cannot.
+
 ## License
 
 MIT. See [LICENSE](https://github.com/davidpeled/error-visibility-linters/blob/main/packages/csharp-analyzers/LICENSE) and [NOTICE](https://github.com/davidpeled/error-visibility-linters/blob/main/packages/csharp-analyzers/NOTICE).

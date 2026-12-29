@@ -27,11 +27,12 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/ErrorVisibility.Analyzers/ErrorVisibility.Analyzers.csproj" />
+    <ProjectReference Include="../../src/ErrorVisibility.Tree/ErrorVisibility.Tree.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
     <!-- Coverage gate: `dotnet test -p:CollectCoverage=true` fails below these. -->
-    <Include>[ErrorVisibility.Analyzers]*</Include>
+    <Include>[ErrorVisibility.Analyzers]*,[ErrorVisibility.Tree]*</Include>
     <Threshold>95,95</Threshold>
     <ThresholdType>line,branch</ThresholdType>
     <ThresholdStat>total</ThresholdStat>

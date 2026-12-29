@@ -1,7 +1,7 @@
 {
   "name": "error-visibility-csharp",
-  "version": "0.1.0",
-  "description": "Add the ErrorVisibility.Analyzers NuGet package to a .NET solution and choose the diagnostic severity (default severities recommended).",
+  "version": "0.2.0",
+  "description": "Add the ErrorVisibility.Analyzers NuGet package to a .NET solution, choose the diagnostic severity (default severities recommended), and draw how exceptions travel through the code as a clickable call tree.",
   "author": {
     "name": "David",
     "url": "https://github.com/davidpeled"

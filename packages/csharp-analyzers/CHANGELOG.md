@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Minor Changes
+
+- `erv-tree`, a dotnet tool in its own package, `ErrorVisibility.Tree`: draws how exceptions travel through a project, as a call tree on one HTML page where every node opens the file, method or line in your editor, with an optional animation. `--json` prints the same graph for an AI assistant, whose notes (`--notes`) add texts and the calls a parser cannot follow. It is released with the analyzers, with the same version.
+
 ## 0.1.0
 
 ### Minor Changes

@@ -19,7 +19,7 @@ export default tseslint.config(
     languageOptions: {
       parserOptions: {
         projectService: {
-          allowDefaultProject: ["*.js", "scripts/*.mjs"],
+          allowDefaultProject: ["*.js", "scripts/*.mjs", "tools/error-tree/*.js"],
         },
         tsconfigRootDir: import.meta.dirname,
       },
@@ -42,6 +42,11 @@ export default tseslint.config(
     // Node scripts.
     files: ["scripts/**/*.mjs"],
     languageOptions: { globals: { console: "readonly", process: "readonly" } },
+  },
+  {
+    // The error tree page: browser scripts that the build joins into one, so view.js sees model.js's names.
+    files: ["tools/error-tree/view.js"],
+    rules: { "no-undef": "off" },
   },
   {
     files: ["**/*.js", "**/*.mjs"],

@@ -1,0 +1,1722 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Error tree</title>
+    <style>
+      /* Colors, radii, shadows and motion are the CS learning site's tokens (libs/design-system/src/tokens/tokens.css),
+   and focus / change / settled mean here what they mean in its lessons. */
+:root {
+  color-scheme: light;
+  --font-sans: "Schibsted Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --color-canvas: oklch(0.972 0.008 268);
+  --color-surface: oklch(0.995 0.003 268);
+  --color-surface-sunken: oklch(0.948 0.012 268);
+  --color-surface-raised: oklch(1 0 0);
+  --color-ink: oklch(0.255 0.05 268);
+  --color-ink-soft: oklch(0.42 0.035 268);
+  --color-ink-muted: oklch(0.53 0.025 268);
+  --color-line: oklch(0.255 0.05 268 / 0.1);
+  --color-line-strong: oklch(0.255 0.05 268 / 0.18);
+  --color-accent: oklch(0.49 0.2 262);
+  --color-accent-soft: oklch(0.93 0.045 262);
+  --color-focus: oklch(0.6 0.2 262);
+  --color-viz-focus: oklch(0.8 0.15 78);
+  --color-viz-change: oklch(0.66 0.2 28);
+  --color-viz-settled: oklch(0.7 0.12 168);
+  --color-on-viz: oklch(0.17 0.03 268);
+  --color-lost: oklch(0.52 0.19 28);
+  --shadow-sm: 0 0 0 1px var(--color-line), 0 1px 2px -1px oklch(0.255 0.05 268 / 0.08);
+  --shadow-md: 0 0 0 1px var(--color-line), 0 8px 20px -8px oklch(0.255 0.05 268 / 0.16);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: oklch(0.19 0.035 268);
+  --color-surface: oklch(0.225 0.038 268);
+  --color-surface-sunken: oklch(0.165 0.03 268);
+  --color-surface-raised: oklch(0.26 0.04 268);
+  --color-ink: oklch(0.95 0.012 268);
+  --color-ink-soft: oklch(0.8 0.022 268);
+  --color-ink-muted: oklch(0.66 0.025 268);
+  --color-line: oklch(0.95 0.012 268 / 0.09);
+  --color-line-strong: oklch(0.95 0.012 268 / 0.16);
+  --color-accent: oklch(0.7 0.16 262);
+  --color-accent-soft: oklch(0.32 0.08 262);
+  --color-focus: oklch(0.72 0.17 262);
+  --color-viz-focus: oklch(0.82 0.14 80);
+  --color-viz-change: oklch(0.7 0.18 30);
+  --color-viz-settled: oklch(0.74 0.12 168);
+  --color-lost: oklch(0.76 0.15 30);
+  --shadow-sm: 0 0 0 1px var(--color-line), 0 1px 2px -1px oklch(0 0 0 / 0.3);
+  --shadow-md: 0 0 0 1px var(--color-line), 0 8px 20px -8px oklch(0 0 0 / 0.45);
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font: 400 0.9375rem/1.5 var(--font-sans);
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  padding: 0.625rem 1.5rem;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+}
+.brand svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.field {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--color-ink-soft);
+  font-size: 0.8125rem;
+}
+.field-root {
+  flex: 1 1 16rem;
+}
+.field select,
+.field input[type="text"] {
+  min-height: 2rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 8px;
+  background: var(--color-surface-raised);
+  color: var(--color-ink);
+  font: inherit;
+}
+.field input[type="text"] {
+  flex: 1;
+  min-width: 6rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+main {
+  max-width: 96rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+  display: grid;
+  gap: 1.25rem;
+}
+main > * {
+  min-width: 0;
+}
+h1 {
+  margin: 0;
+  font-size: 1.625rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: 0.9375rem;
+}
+.lead {
+  max-width: 75ch;
+  margin: 0.5rem 0 0;
+  color: var(--color-ink-soft);
+}
+.meta,
+.muted {
+  color: var(--color-ink-muted);
+  font-size: 0.8125rem;
+}
+.meta {
+  margin: 0.25rem 0 0;
+}
+.panel {
+  min-width: 0;
+  border-radius: 14px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  padding: 1rem;
+}
+.columns {
+  display: grid;
+  grid-template-columns: 19rem minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+#errors {
+  max-height: 44rem;
+  overflow: auto;
+}
+#errors h2 + .lost-item {
+  border-top: 0;
+}
+#errors .lost-item ~ h2,
+#errors .error-item ~ h2 {
+  margin-top: 1rem;
+}
+.error-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 0.5rem;
+  width: 100%;
+  padding: 0.5rem 0.625rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.error-item[aria-pressed="true"] {
+  background: var(--color-accent-soft);
+}
+.error-name {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.error-where {
+  grid-column: 1;
+  color: var(--color-ink-muted);
+  font: 0.75rem var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.badge {
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: center;
+  padding: 0.0625rem 0.5rem;
+  border-radius: 999px;
+  background: var(--color-viz-change);
+  color: var(--color-on-viz);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.badge-handled {
+  background: var(--color-viz-settled);
+}
+.lost-item {
+  display: grid;
+  padding: 0.375rem 0.625rem;
+}
+.lost-item a {
+  color: var(--color-lost);
+  font: 600 0.8125rem var(--font-mono);
+}
+
+.stage-panel {
+  padding: 0;
+  overflow: hidden;
+}
+.stage {
+  overflow: auto;
+  max-height: max(20rem, 58vh);
+  background: var(--color-surface-sunken);
+}
+.canvas {
+  position: relative;
+  transform-origin: 0 0;
+}
+.edges {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.edge {
+  fill: none;
+  stroke: color-mix(in oklch, var(--color-ink-muted) 50%, transparent);
+  stroke-width: 2;
+  transition: stroke var(--ms, 0ms) ease;
+}
+.edge-added {
+  stroke-dasharray: 5 5;
+}
+.edge[data-mark="focus"] {
+  stroke: var(--color-viz-focus);
+  stroke-width: 3;
+}
+.edge[data-mark="change"] {
+  stroke: var(--color-viz-change);
+  stroke-width: 3;
+}
+.token {
+  fill: var(--color-viz-focus);
+  stroke: var(--color-surface-raised);
+  stroke-width: 2;
+}
+.token[data-kind="change"] {
+  fill: var(--color-viz-change);
+}
+
+.card {
+  --mark: transparent;
+  position: absolute;
+  display: grid;
+  gap: 0.125rem;
+  width: max-content;
+  min-width: 11rem;
+  max-width: 24rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 10px;
+  background: var(--color-surface-raised);
+  box-shadow:
+    0 0 0 2px var(--mark),
+    var(--shadow-md);
+  transition:
+    box-shadow var(--ms, 0ms) ease,
+    opacity var(--ms, 0ms) var(--ease-out);
+}
+.card:has(> .fold) {
+  padding-bottom: 1rem;
+}
+.card-raise {
+  cursor: pointer;
+}
+.card-raise .name {
+  color: var(--color-lost);
+}
+.card[data-mark="path"] {
+  --mark: color-mix(in oklch, var(--color-viz-focus) 55%, transparent);
+}
+.card[data-mark="focus"] {
+  --mark: var(--color-viz-focus);
+}
+.card[data-mark="change"] {
+  --mark: var(--color-viz-change);
+}
+.card[data-mark="settled"] {
+  --mark: var(--color-viz-settled);
+}
+.card[data-mark="focus"] .card-head {
+  background: var(--color-viz-focus);
+}
+.card[data-mark="change"] .card-head {
+  background: var(--color-viz-change);
+}
+.card[data-mark="settled"] .card-head {
+  background: var(--color-viz-settled);
+}
+.card:is([data-mark="focus"], [data-mark="change"], [data-mark="settled"]) .card-head,
+.card:is([data-mark="focus"], [data-mark="change"], [data-mark="settled"]) .card-head * {
+  color: var(--color-on-viz);
+}
+.card[data-mark="dim"] {
+  opacity: 0.55;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: -0.625rem -0.75rem 0.25rem;
+  padding: 0.375rem 0.5rem 0.375rem 0.75rem;
+  border-radius: 10px 10px 0 0;
+  transition: background-color var(--ms, 0ms) ease;
+}
+.code-link {
+  text-decoration-color: color-mix(in oklch, currentColor 35%, transparent);
+  text-underline-offset: 0.2em;
+}
+.name {
+  overflow-wrap: anywhere;
+  font: 600 0.875rem/1.35 var(--font-mono);
+  text-decoration: none;
+}
+.where,
+.called,
+.from {
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+}
+.where,
+.called a {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  justify-self: start;
+}
+.added {
+  padding: 0 0.375rem;
+  border-radius: 999px;
+  background: var(--color-accent-soft);
+  color: var(--color-ink);
+}
+.chips {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.375rem;
+  justify-items: start;
+}
+.chip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 0.375rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 8px;
+  background: var(--color-surface-sunken);
+  color: var(--color-ink-soft);
+  font: 0.75rem/1.45 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.fate {
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+.chip-lost,
+.chip-problem {
+  color: var(--color-lost);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.copy,
+.fold {
+  min-width: 1.5rem;
+  height: 1.5rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--color-ink-muted);
+  font: 0.875rem/1 var(--font-sans);
+  cursor: pointer;
+}
+.fold {
+  position: absolute;
+  bottom: -0.75rem;
+  left: calc(50% - 0.75rem);
+  border-radius: 999px;
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-sm);
+}
+.card[data-folded="true"] .fold {
+  transform: rotate(-90deg);
+}
+
+.player {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--color-line);
+}
+.caption {
+  min-height: 1.5rem;
+  margin: 0 0 0.625rem;
+  font-weight: 600;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.btn {
+  min-width: 2.25rem;
+  min-height: 2.125rem;
+  padding: 0 0.625rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-ink);
+  font: 600 0.8125rem var(--font-sans);
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn-play {
+  min-width: 5.25rem;
+  background: var(--color-accent);
+  color: var(--color-surface-raised);
+}
+.range {
+  flex: 1 1 8rem;
+  accent-color: var(--color-accent);
+}
+.count {
+  min-width: 3.5rem;
+  color: var(--color-ink-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+.seg {
+  display: flex;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--color-surface-sunken);
+}
+.seg button {
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--color-ink-soft);
+  font: 600 0.75rem var(--font-sans);
+  cursor: pointer;
+}
+.seg button[aria-pressed="true"] {
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-ink);
+}
+.stage-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  border-top: 1px solid var(--color-line);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-ink-soft);
+  font-size: 0.8125rem;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.legend i {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 4px;
+}
+.zoom {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.source {
+  overflow-x: auto;
+  margin: 0 0 0.75rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 8px;
+  background: var(--color-surface-sunken);
+  font: 0.8125rem/1.5 var(--font-mono);
+}
+.note {
+  max-width: 80ch;
+  margin: 0 0 0.5rem;
+  color: var(--color-ink-soft);
+}
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.steps li {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.375rem 0.5rem;
+  border-radius: 8px;
+  counter-increment: step;
+}
+.steps li::before {
+  content: counter(step);
+  color: var(--color-ink-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.steps li[data-on="true"] {
+  background: var(--color-accent-soft);
+}
+.steps li:is([data-type="raise"], [data-type="swallowed"], [data-type="uncaught"]) .step-text {
+  color: var(--color-lost);
+  font-weight: 600;
+}
+.step-note {
+  display: block;
+  color: var(--color-ink-muted);
+  font-weight: 400;
+  font-size: 0.8125rem;
+}
+.steps .code-link {
+  font: 0.75rem var(--font-mono);
+}
+.open-list {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.open-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.open-list a,
+.open-list code {
+  font: 0.8125rem var(--font-mono);
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.toast {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 8px;
+  background: var(--color-ink);
+  color: var(--color-canvas);
+  font-size: 0.8125rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms var(--ease-out);
+}
+.toast[data-on] {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .btn:hover:not(.btn-play),
+  .error-item:hover,
+  .copy:hover {
+    background: var(--color-surface-sunken);
+  }
+}
+@media (max-width: 56rem) {
+  main {
+    padding: 1rem;
+  }
+  .topbar {
+    padding: 0.625rem 1rem;
+  }
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #errors {
+    max-height: 16rem;
+  }
+  .steps li {
+    grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+  }
+  .steps .code-link {
+    grid-column: 2;
+  }
+  .steps .copy {
+    grid-area: 1 / 3;
+  }
+}
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <span class="brand">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path
+            d="M10 5v4M10 9H4v3M10 9h6v3"
+            fill="none"
+            stroke="var(--color-ink-muted)"
+            stroke-width="1.6"
+          />
+          <circle cx="10" cy="4" r="3" fill="var(--color-viz-settled)" />
+          <circle cx="4" cy="15" r="3" fill="var(--color-viz-focus)" />
+          <circle cx="16" cy="15" r="3" fill="var(--color-viz-change)" />
+        </svg>
+        Error tree
+      </span>
+      <label class="field"
+        >Open links in
+        <select id="ide"></select
+      ></label>
+      <label class="field field-root"
+        >Project folder <input id="root" type="text" spellcheck="false"
+      /></label>
+      <label class="field"><input id="animate" type="checkbox" /> Animation</label>
+      <button class="btn" type="button" id="theme" aria-label="Switch between light and dark theme">
+        Theme
+      </button>
+    </header>
+    <main>
+      <div class="hero">
+        <h1 id="title"></h1>
+        <p id="summary" class="lead"></p>
+        <p id="meta" class="meta"></p>
+      </div>
+      <div class="columns">
+        <nav class="panel" id="errors" aria-label="Errors"></nav>
+        <section class="panel stage-panel" aria-label="Call tree">
+          <div class="stage" id="stage" tabindex="0">
+            <div class="canvas" id="canvas"></div>
+          </div>
+          <div class="player" id="player"></div>
+          <div class="stage-foot">
+            <ul class="legend" id="legend"></ul>
+            <div class="zoom" id="zoom"></div>
+          </div>
+        </section>
+      </div>
+      <section class="panel" id="story" aria-label="What happens to the error"></section>
+      <section class="panel" id="open-calls" hidden></section>
+    </main>
+    <div class="toast" id="toast" role="status"></div>
+    <script type="application/json" id="error-tree-data">
+      /*TREE_DATA*/
+    </script>
+    <script>
+      "use strict";
+// The error tree model: turns the graph a language's `erv-tree` writes (format: README.md) into the tree the page
+// draws and the story each error tells. Pure functions, no DOM: `node --test` imports this file, and
+// scripts/build-error-tree.mjs strips the `export` keywords and inlines it into the page.
+
+/** Types that catch everything, as `except BaseException` or a `catch` without a type does. */
+const CATCH_ALL = new Set(["Exception", "BaseException", "Throwable", "Error"]);
+
+/** A tree larger than this stops growing: a function called from many places repeats under each caller. */
+const MAX_NODES = 600;
+
+const WORDS = {
+  python: { raise: "raise", raises: "raises", handler: "except" },
+  typescript: { raise: "throw", raises: "throws", handler: "catch" },
+  csharp: { raise: "throw", raises: "throws", handler: "catch" },
+};
+
+function wordsOf(graph) {
+  return WORDS[graph.language] || WORDS.typescript;
+}
+
+/** Whether `error` is `type` or one of its subclasses, as far as the project's own classes tell. */
+function isA(graph, error, type) {
+  const seen = new Set();
+  const queue = [error];
+  while (queue.length) {
+    const name = queue.pop();
+    if (name === type) return true;
+    if (seen.has(name)) continue;
+    seen.add(name);
+    const known = graph.errors[name];
+    if (known) queue.push(...known.bases);
+  }
+  return false;
+}
+
+function catches(graph, clause, error) {
+  if (clause.types.length === 0) return true;
+  return clause.types.some((type) => CATCH_ALL.has(type) || isA(graph, error, type));
+}
+
+/** A handler that neither raises nor uses the error: the failure ends there and nobody hears of it. */
+function swallows(fn, tryIndex, clauseIndex) {
+  const clause = fn.tries[tryIndex].catches[clauseIndex];
+  return (
+    !clause.uses && clause.rethrows.length === 0 && wrapsOf(fn, tryIndex, clauseIndex).length === 0
+  );
+}
+
+/** The new errors a handler raises in place of the one it caught. */
+function wrapsOf(fn, tryIndex, clauseIndex) {
+  return fn.raises.filter(
+    (raise) => raise.in && raise.in[0] === tryIndex && raise.in[1] === clauseIndex,
+  );
+}
+
+/**
+ * The whole forest: `{ nodes, roots, truncated }`. A `fn` node is one call of a function (or an entry point), a
+ * `raise` node is one place that raises. Functions that lead to no raise and no handler are left out.
+ */
+function buildForest(graph) {
+  const byId = new Map(graph.functions.map((fn) => [fn.id, fn]));
+  const callers = new Map();
+  for (const fn of graph.functions) {
+    for (const call of fn.calls) {
+      for (const to of call.to) {
+        if (!callers.has(to)) callers.set(to, new Set());
+        if (to !== fn.id) callers.get(to).add(fn.id);
+      }
+    }
+  }
+
+  const relevant = new Set();
+  const queue = graph.functions
+    .filter((fn) => fn.raises.length || fn.tries.length)
+    .map((f) => f.id);
+  while (queue.length) {
+    const id = queue.pop();
+    if (relevant.has(id)) continue;
+    relevant.add(id);
+    queue.push(...(callers.get(id) || []));
+  }
+
+  const nodes = [];
+  let truncated = false;
+  const reached = new Set();
+  const add = (node) => {
+    node.key = nodes.length;
+    node.children = [];
+    node.depth = node.parent ? node.parent.depth + 1 : 0;
+    nodes.push(node);
+    if (node.parent) node.parent.children.push(node);
+    return node;
+  };
+
+  const grow = (fn, call, parent) => {
+    if (nodes.length >= MAX_NODES) {
+      truncated = true;
+      return null;
+    }
+    const node = add({ kind: "fn", fn, call, parent, recursion: false });
+    reached.add(fn.id);
+    for (let up = parent; up; up = up.parent) {
+      if (up.fn === fn) {
+        node.recursion = true;
+        return node;
+      }
+    }
+    const parts = [
+      ...fn.raises.map((raise) => ({ line: raise.line, raise })),
+      ...fn.calls.flatMap((c) =>
+        c.to.filter((id) => relevant.has(id)).map((id) => ({ line: c.line, call: c, to: id })),
+      ),
+    ].sort((a, b) => a.line - b.line);
+    for (const part of parts) {
+      if (part.raise) add({ kind: "raise", fn, raise: part.raise, parent: node });
+      else grow(byId.get(part.to), part.call, node);
+    }
+    return node;
+  };
+
+  const roots = [];
+  const plant = (fn) => {
+    const root = grow(fn, null, null);
+    if (root) roots.push(root);
+  };
+  for (const fn of graph.functions) {
+    if (relevant.has(fn.id) && !(callers.get(fn.id) || new Set()).size) plant(fn);
+  }
+  // Functions that only call each other have no entry point of their own: start from the first one.
+  for (const fn of graph.functions) if (relevant.has(fn.id) && !reached.has(fn.id)) plant(fn);
+  return { nodes, roots, truncated };
+}
+
+const list = (names) => names.join(", ");
+
+/**
+ * What happens to the error raised at `raiseNode` on its way up: `{ steps, outcome, end, errors }`.
+ * The steps are the animation: down the calls to the raise, then up through the handlers. `outcome` is
+ * `handled`, `swallowed` or `uncaught`.
+ */
+function storyOf(graph, raiseNode) {
+  const words = wordsOf(graph);
+  const notes = (graph.notes && graph.notes.functions) || {};
+  const steps = [];
+  const step = (type, node, line, caption, extra) =>
+    steps.push({ type, node, line, caption, note: "", ...extra });
+
+  const path = [];
+  for (let node = raiseNode.parent; node; node = node.parent) path.unshift(node);
+  path.forEach((node, index) => {
+    const caller = path[index - 1];
+    step(
+      "call",
+      node,
+      caller ? node.call.line : node.fn.line,
+      caller ? `${caller.fn.name} calls ${node.fn.name}.` : `The call starts in ${node.fn.name}.`,
+      { from: caller || null, note: notes[node.fn.id] || "" },
+    );
+  });
+
+  let error = raiseNode.raise.error;
+  const errors = [error];
+  const inside = raiseNode.raise.in;
+  const cause = inside ? raiseNode.fn.tries[inside[0]].catches[inside[1]] : null;
+  step(
+    "raise",
+    raiseNode,
+    raiseNode.raise.line,
+    `${raiseNode.fn.name} ${words.raises} ${error}` +
+      (cause ? ` after catching ${cause.types.length ? list(cause.types) : "an error"}.` : "."),
+    { from: raiseNode.parent },
+  );
+
+  let node = raiseNode.parent;
+  let guards = raiseNode.raise.guards;
+  let from = raiseNode;
+  while (node) {
+    const { fn } = node;
+    for (let i = 0; i < guards.length; i++) {
+      const block = fn.tries[guards[i]];
+      const index = block.catches.findIndex((clause) => catches(graph, clause, error));
+      if (index < 0) continue;
+      const clause = block.catches[index];
+      const named = clause.types.length ? `${words.handler} ${list(clause.types)}` : words.handler;
+      const logs = clause.logs.length ? ` It can log the error (line ${clause.logs[0]}).` : "";
+      const filter = clause.filter ? " when its filter matches" : "";
+      const wrap = wrapsOf(fn, guards[i], index)[0];
+      if (wrap) {
+        step(
+          "wrap",
+          node,
+          wrap.line,
+          `${fn.name} catches it (${named})${filter} and ${words.raises} ${wrap.error} instead.${logs}`,
+          { from },
+        );
+        error = wrap.error;
+        errors.push(error);
+        // The new error leaves from inside the handler: only the blocks around that `try` can catch it.
+        guards = wrap.guards;
+        i = -1;
+      } else if (clause.rethrows.length) {
+        step(
+          "rethrow",
+          node,
+          clause.rethrows[0],
+          `${fn.name} catches it (${named})${filter} and lets it continue.${logs}`,
+          { from },
+        );
+      } else {
+        const lost = swallows(fn, guards[i], index);
+        step(
+          lost ? "swallowed" : "handled",
+          node,
+          clause.line,
+          lost
+            ? `${fn.name} catches it (${named})${filter} and drops it: the error itself is not logged, used or rethrown.`
+            : `${fn.name} handles it (${named})${filter}. The error stops here.${logs}`,
+          { from },
+        );
+        return { steps, outcome: lost ? "swallowed" : "handled", end: node, errors };
+      }
+      from = node;
+    }
+    if (!node.parent) break;
+    step(
+      "pass",
+      node.parent,
+      node.call.line,
+      `Nothing in ${fn.name} stops it: the error goes up to ${node.parent.fn.name}, line ${node.call.line}.`,
+      { from: node },
+    );
+    from = node;
+    guards = node.call.guards;
+    node = node.parent;
+  }
+  step(
+    "uncaught",
+    node,
+    node.fn.line,
+    `${node.fn.name} is the last function in this code: the error leaves it uncaught.`,
+    { from },
+  );
+  return { steps, outcome: "uncaught", end: node, errors };
+}
+
+/** The nodes to draw for one story: its path, and the handler raises the error turns into. */
+function nodesOfStory(raiseNode, story) {
+  const keep = new Set([raiseNode]);
+  for (let node = raiseNode.parent; node; node = node.parent) keep.add(node);
+  for (const step of story.steps) {
+    if (step.type !== "wrap") continue;
+    for (const child of step.node.children) {
+      if (child.kind === "raise" && child.raise.line === step.line) keep.add(child);
+    }
+  }
+  return keep;
+}
+
+/** Handlers that drop what they catch, one entry per handler: `{ fn, clause }`. */
+function swallowingHandlers(graph) {
+  return graph.functions.flatMap((fn) =>
+    fn.tries.flatMap((block, t) =>
+      block.catches.filter((_, c) => swallows(fn, t, c)).map((clause) => ({ fn, clause })),
+    ),
+  );
+}
+
+/**
+ * Top-down tidy layout. `size(node)` gives `{ w, h }`; returns node centers (x) and tops (y) in pixels and the
+ * size of the drawing. Every level is as tall as its tallest card, and a parent sits over the middle of its
+ * children.
+ */
+function layoutForest(roots, childrenOf, size, gapX, gapY) {
+  const spots = new Map();
+  const levels = [];
+  const measure = (node, depth) => {
+    levels[depth] = Math.max(levels[depth] || 0, size(node).h);
+    childrenOf(node).forEach((child) => measure(child, depth + 1));
+  };
+  roots.forEach((root) => measure(root, 0));
+  const tops = [];
+  levels.reduce((top, height, depth) => {
+    tops[depth] = top;
+    return top + height + gapY;
+  }, 0);
+
+  const shift = (node, dx) => {
+    spots.get(node).x += dx;
+    childrenOf(node).forEach((child) => shift(child, dx));
+  };
+  // Places a subtree with its left edge at `left`; returns its right edge.
+  const place = (node, depth, left) => {
+    const { w } = size(node);
+    const kids = childrenOf(node);
+    let right = left;
+    kids.forEach((child, index) => {
+      right = place(child, depth + 1, index ? right + gapX : right);
+    });
+    const own = kids.length
+      ? (spots.get(kids[0]).x + spots.get(kids[kids.length - 1]).x) / 2
+      : left + w / 2;
+    spots.set(node, { x: own, y: tops[depth] });
+    const overhang = left - (own - w / 2);
+    if (overhang > 0) {
+      shift(node, overhang);
+      right += overhang;
+    }
+    return Math.max(right, spots.get(node).x + w / 2);
+  };
+  let right = 0;
+  roots.forEach((root, index) => {
+    right = place(root, 0, index ? right + gapX * 2 : 0);
+  });
+  const last = levels.length - 1;
+  return { spots, width: right, height: last < 0 ? 0 : tops[last] + levels[last] };
+}
+
+const encodePath = (path) =>
+  path.split("/").map(encodeURIComponent).join("/").replace(/%3A/g, ":").replace(/%40/g, "@");
+const vscodeLike = (scheme) => (path, line, col) =>
+  `${scheme}://file/${encodePath(path.replace(/^\//, ""))}:${line}:${col}`;
+const jetbrains = (scheme) => (path, line, col) =>
+  `${scheme}://open?file=${encodeURIComponent(path)}&line=${line}&column=${col}`;
+
+/** The editors a node can open in, by the name `--ide` takes. */
+const IDES = {
+  vscode: { label: "VS Code", url: vscodeLike("vscode") },
+  "vscode-insiders": { label: "VS Code Insiders", url: vscodeLike("vscode-insiders") },
+  cursor: { label: "Cursor", url: vscodeLike("cursor") },
+  windsurf: { label: "Windsurf", url: vscodeLike("windsurf") },
+  zed: { label: "Zed", url: vscodeLike("zed") },
+  idea: { label: "IntelliJ IDEA", url: jetbrains("idea") },
+  webstorm: { label: "WebStorm", url: jetbrains("webstorm") },
+  pycharm: { label: "PyCharm", url: jetbrains("pycharm") },
+  rider: { label: "Rider", url: jetbrains("rider") },
+};
+
+/** The link that opens `file` (relative to the project) at a line, in the reader's editor. */
+function ideUrl(ide, root, file, line, col) {
+  const path = `${root.replace(/\\/g, "/").replace(/\/+$/, "")}/${file}`;
+  return (IDES[ide] || IDES.vscode).url(path, line, col || 1);
+}
+// The error tree page: draws the tree, links every node to the reader's editor and plays an error's story.
+// Inlined after model.js by scripts/build-error-tree.mjs. Text from the graph only ever goes in as textContent.
+
+const graph = JSON.parse(document.getElementById("error-tree-data").textContent);
+const words = wordsOf(graph);
+const notes = graph.notes || {};
+const $ = (id) => document.getElementById(id);
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const SVG = "http://www.w3.org/2000/svg";
+
+/** Remembers a choice of the reader. File pages may refuse storage; the page works without it. */
+const store = {
+  get(key) {
+    try {
+      return localStorage.getItem(`error-tree-${key}`);
+    } catch {
+      return null;
+    }
+  },
+  set(key, value) {
+    try {
+      localStorage.setItem(`error-tree-${key}`, value);
+    } catch {
+      return;
+    }
+  },
+};
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function button(text, label, onClick, className = "btn") {
+  const node = el("button", className, text);
+  node.type = "button";
+  node.title = label;
+  node.setAttribute("aria-label", label);
+  node.addEventListener("click", onClick);
+  return node;
+}
+
+const state = {
+  ide: IDES[store.get("ide")] ? store.get("ide") : graph.ide || "vscode",
+  root: store.get(`root:${graph.root}`) || graph.root,
+  animation: (store.get("animation") || (graph.animation === false ? "off" : "on")) === "on",
+  dark: store.get("theme")
+    ? store.get("theme") === "dark"
+    : matchMedia("(prefers-color-scheme: dark)").matches,
+  story: null,
+  step: -1,
+  playing: false,
+  speed: 1,
+  timer: 0,
+  zoom: 1,
+  collapsed: new Set(),
+};
+
+/* ── Links ─────────────────────────────────────────────────────── */
+
+const basename = (file) => file.split("/").pop();
+
+/** A link to a place in the code; its address follows the editor and folder chosen in the header. */
+function codeLink(file, line, col, text, className) {
+  const link = el("a", `code-link ${className || ""}`, text || `${basename(file)}:${line}`);
+  link.dataset.file = file;
+  link.dataset.line = line;
+  link.dataset.col = col || 1;
+  link.title = `Open ${file}:${line}`;
+  aim(link);
+  return link;
+}
+
+function aim(link) {
+  const { file, line, col } = link.dataset;
+  link.href = ideUrl(state.ide, state.root, file, Number(line), Number(col));
+}
+
+function copyButton(file, line) {
+  return button(
+    "⧉",
+    `Copy ${file}:${line}`,
+    (event) => {
+      event.stopPropagation();
+      copy(`${file}:${line}`);
+    },
+    "copy",
+  );
+}
+
+function copy(text) {
+  const done = () => toast(`Copied ${text}`);
+  const fallback = () => {
+    const area = el("textarea");
+    area.value = text;
+    document.body.append(area);
+    area.select();
+    const copied = document.execCommand("copy");
+    area.remove();
+    if (copied) done();
+    else toast(text);
+  };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, fallback);
+  else fallback();
+}
+
+let toastTimer = 0;
+function toast(text) {
+  $("toast").textContent = text;
+  $("toast").dataset.on = "true";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => delete $("toast").dataset.on, 2200);
+}
+
+/* ── The stories: one per raise and path ───────────────────────── */
+
+const forest = buildForest(graph);
+const OUTCOMES = {
+  swallowed: { rank: 0, label: "dropped" },
+  uncaught: { rank: 1, label: "uncaught" },
+  handled: { rank: 2, label: "handled" },
+};
+const stories = forest.nodes
+  .filter((node) => node.kind === "raise")
+  .map((node) => ({ node, ...storyOf(graph, node) }))
+  .sort((a, b) => OUTCOMES[a.outcome].rank - OUTCOMES[b.outcome].rank);
+
+/* ── Cards ─────────────────────────────────────────────────────── */
+
+const cards = new Map();
+const edges = new Map();
+const canvas = $("canvas");
+const edgeLayer = document.createElementNS(SVG, "svg");
+edgeLayer.setAttribute("class", "edges");
+edgeLayer.setAttribute("aria-hidden", "true");
+const token = document.createElementNS(SVG, "circle");
+token.setAttribute("r", "7");
+token.setAttribute("class", "token");
+canvas.append(edgeLayer);
+
+function handlerChip(fn, tryIndex, clauseIndex) {
+  const clause = fn.tries[tryIndex].catches[clauseIndex];
+  const wrap = wrapsOf(fn, tryIndex, clauseIndex)[0];
+  const lost = swallows(fn, tryIndex, clauseIndex);
+  const fate = wrap
+    ? `→ ${wrap.error}`
+    : clause.rethrows.length
+      ? "↑ rethrows"
+      : lost
+        ? "✕ drops it"
+        : "✓ handles";
+  const chip = el("span", `chip ${lost ? "chip-lost" : ""}`);
+  chip.append(
+    codeLink(fn.file, clause.line, 1, `${words.handler} ${clause.types.join(" | ") || "all"}`),
+    el("span", "fate", fate),
+  );
+  return chip;
+}
+
+function buildCard(node) {
+  const { fn } = node;
+  const card = el("div", `card card-${node.kind}`);
+  const head = el("div", "card-head");
+  if (node.kind === "raise") {
+    const { raise } = node;
+    head.append(
+      codeLink(fn.file, raise.line, raise.col, `${words.raise} ${raise.error}`, "name"),
+      copyButton(fn.file, raise.line),
+    );
+    card.append(head, codeLink(fn.file, raise.line, raise.col, "", "where"));
+    if (raise.in) {
+      const from = fn.tries[raise.in[0]].catches[raise.in[1]].types.join(" | ");
+      card.append(el("span", "from", `after ${from || "any error"}`));
+    }
+    card.addEventListener("click", (event) => {
+      if (event.target.closest("a, button")) return;
+      select(stories.find((story) => story.node === node));
+    });
+    return card;
+  }
+  head.append(codeLink(fn.file, fn.line, fn.col, fn.name, "name"), copyButton(fn.file, fn.line));
+  card.append(head, codeLink(fn.file, fn.line, fn.col, "", "where"));
+  if (node.call) {
+    const site = el("span", "called", "called at ");
+    site.append(codeLink(node.parent.fn.file, node.call.line, node.call.col));
+    if (node.call.why) {
+      const added = el("span", "added", "from notes");
+      added.title = node.call.why;
+      site.append(" ", added);
+    }
+    card.append(site);
+  }
+  if (node.recursion) card.append(el("span", "from", "↻ calls itself, shown above"));
+  if (!node.recursion) {
+    const chips = el("div", "chips");
+    fn.tries.forEach((block, t) =>
+      block.catches.forEach((_, c) => chips.append(handlerChip(fn, t, c))),
+    );
+    fn.problems.forEach((problem) => {
+      const chip = el("span", "chip chip-problem");
+      chip.title = problem.message;
+      chip.append(codeLink(fn.file, problem.line, 1, `⚠ ${problem.rule}`));
+      chips.append(chip);
+    });
+    if (chips.children.length) card.append(chips);
+  }
+  if (node.children.length) {
+    const fold = button(
+      "▾",
+      "Fold or unfold what this function calls",
+      () => {
+        if (state.collapsed.has(node)) state.collapsed.delete(node);
+        else state.collapsed.add(node);
+        draw();
+      },
+      "fold",
+    );
+    card.append(fold);
+  }
+  return card;
+}
+
+forest.nodes.forEach((node) => {
+  const card = buildCard(node);
+  cards.set(node, card);
+  canvas.append(card);
+  if (!node.parent) return;
+  const line = document.createElementNS(SVG, "path");
+  line.setAttribute("class", node.call && node.call.why ? "edge edge-added" : "edge");
+  edgeLayer.append(line);
+  edges.set(node, line);
+});
+edgeLayer.append(token);
+
+/* ── Drawing ───────────────────────────────────────────────────── */
+
+const PAD = 24;
+
+function draw() {
+  const keep = state.story ? nodesOfStory(state.story.node, state.story) : null;
+  const visible = (node) => !keep || keep.has(node);
+  const childrenOf = (node) => (state.collapsed.has(node) ? [] : node.children.filter(visible));
+  const roots = forest.roots.filter(visible);
+  const sizes = new Map();
+  cards.forEach((card, node) => {
+    card.hidden = true;
+    const line = edges.get(node);
+    if (line) line.style.display = "none";
+  });
+  const reveal = (node) => {
+    cards.get(node).hidden = false;
+    childrenOf(node).forEach(reveal);
+  };
+  roots.forEach(reveal);
+  const size = (node) => {
+    if (!sizes.has(node)) {
+      sizes.set(node, { w: cards.get(node).offsetWidth, h: cards.get(node).offsetHeight });
+    }
+    return sizes.get(node);
+  };
+  const layout = layoutForest(roots, childrenOf, size, 20, 46);
+  layout.spots.forEach((spot, node) => {
+    const card = cards.get(node);
+    card.style.left = `${PAD + spot.x - size(node).w / 2}px`;
+    card.style.top = `${PAD + spot.y}px`;
+    card.dataset.folded = String(state.collapsed.has(node));
+    if (!node.parent) return;
+    const above = layout.spots.get(node.parent);
+    const x1 = PAD + above.x;
+    const y1 = PAD + above.y + size(node.parent).h;
+    const x2 = PAD + spot.x;
+    const y2 = PAD + spot.y;
+    const middle = (y1 + y2) / 2;
+    const line = edges.get(node);
+    line.style.display = "";
+    line.setAttribute("d", `M${x1} ${y1}C${x1} ${middle} ${x2} ${middle} ${x2} ${y2}`);
+  });
+  state.size = { w: layout.width + PAD * 2, h: layout.height + PAD * 2 };
+  canvas.style.width = edgeLayer.style.width = `${state.size.w}px`;
+  canvas.style.height = edgeLayer.style.height = `${state.size.h}px`;
+  zoomTo(state.zoom);
+  paint(false);
+}
+
+function zoomTo(zoom) {
+  state.zoom = Math.min(Math.max(zoom, 0.3), 1.5);
+  canvas.style.transform = `scale(${state.zoom})`;
+  const stage = $("stage");
+  const width = state.size.w * state.zoom;
+  canvas.style.marginLeft = `${Math.max(0, (stage.clientWidth - width) / 2)}px`;
+  canvas.style.marginRight = `${width - state.size.w}px`;
+  canvas.style.marginBottom = `${state.size.h * (state.zoom - 1)}px`;
+}
+
+/** Shows the whole tree, but no smaller than `readable`: what is left can be scrolled to. */
+function fit(readable) {
+  const stage = $("stage");
+  const across = stage.clientWidth / state.size.w;
+  const down = parseFloat(getComputedStyle(stage).maxHeight) / state.size.h;
+  zoomTo(Math.min(1, Math.max(readable, Math.min(across, down))));
+}
+
+/* ── Marks: the same meanings as every visualization on the CS learning site ── */
+
+const UPWARD = new Set(["pass", "wrap", "rethrow", "handled", "swallowed", "uncaught"]);
+
+function paint(animate) {
+  const { story, step } = state;
+  const marks = new Map();
+  const hot = new Map();
+  if (story) {
+    const shown = step < 0 ? story.steps : story.steps.slice(0, step + 1);
+    shown.forEach((entry) => {
+      if (entry.type === "call") marks.set(entry.node, "path");
+      if (entry.type === "raise") marks.set(entry.node, "change");
+    });
+    const last = shown[shown.length - 1];
+    if (step >= 0 && last.type === "call") marks.set(last.node, "focus");
+    if (UPWARD.has(last.type)) {
+      marks.set(last.node, last.type === "handled" ? "settled" : "change");
+    }
+    shown.forEach((entry) => {
+      const child = entry.type === "pass" ? entry.from : entry.node;
+      if (["call", "raise"].includes(entry.type)) hot.set(child, "focus");
+      if (entry.type === "raise" || entry.type === "pass") hot.set(child, "change");
+    });
+  }
+  const ms = animate && !reduceMotion.matches ? Math.min(stepMs() * 0.6, 520) : 0;
+  canvas.style.setProperty("--ms", `${ms}ms`);
+  cards.forEach((card, node) => {
+    card.dataset.mark = marks.get(node) || (story ? "dim" : "");
+  });
+  edges.forEach((line, node) => {
+    line.dataset.mark = hot.get(node) || "";
+  });
+  token.style.display = "none";
+  if (!story || step < 0) return;
+  const entry = story.steps[step];
+  if (ms) travel(entry, ms);
+  reachInto(cards.get(entry.node), animate);
+}
+
+/** Slides the token along the edge a step uses: down for a call, up for an error. */
+function travel(entry, ms) {
+  const up = entry.type === "pass";
+  const line = edges.get(up ? entry.from : entry.node);
+  if (!line || !["call", "raise", "pass"].includes(entry.type) || line.style.display === "none") {
+    return;
+  }
+  const length = line.getTotalLength();
+  const start = performance.now();
+  const ticket = (state.ticket = {});
+  token.dataset.kind = entry.type === "call" ? "focus" : "change";
+  token.style.display = "";
+  const frame = (now) => {
+    if (state.ticket !== ticket) return;
+    const t = Math.min((now - start) / ms, 1);
+    const eased = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+    const point = line.getPointAtLength(length * (up ? 1 - eased : eased));
+    token.setAttribute("cx", point.x);
+    token.setAttribute("cy", point.y);
+    if (t < 1) requestAnimationFrame(frame);
+    else token.style.display = "none";
+  };
+  requestAnimationFrame(frame);
+}
+
+/** Scrolls the stage, never the page, so the current card stays in view. */
+function reachInto(card, animate) {
+  const stage = $("stage");
+  const box = card.getBoundingClientRect();
+  const view = stage.getBoundingClientRect();
+  const dx = box.left < view.left ? box.left - view.left : Math.max(0, box.right - view.right);
+  const dy = box.top < view.top ? box.top - view.top : Math.max(0, box.bottom - view.bottom);
+  if (dx || dy) {
+    const smooth = animate && !reduceMotion.matches;
+    stage.scrollBy({ left: dx, top: dy, behavior: smooth ? "smooth" : "auto" });
+  }
+}
+
+/* ── Player ────────────────────────────────────────────────────── */
+
+const stepMs = () => 1300 / state.speed;
+const play = button(
+  "▶ Play",
+  "Play (Space)",
+  () => {
+    if (state.playing) return setPlaying(false);
+    if (state.step >= state.story.steps.length - 1) state.step = -1;
+    setPlaying(true);
+    go(state.step + 1);
+    schedule();
+  },
+  "btn btn-play",
+);
+const range = el("input", "range");
+range.type = "range";
+range.min = "0";
+range.setAttribute("aria-label", "Step");
+range.addEventListener("input", () => stopAt(Number(range.value) - 1));
+const count = el("span", "count");
+const speeds = el("span", "seg");
+[0.5, 1, 2].forEach((value) => {
+  const choice = button(
+    `${value}×`,
+    `Play at ${value}× speed`,
+    () => {
+      state.speed = value;
+      syncSpeeds();
+    },
+    "",
+  );
+  choice.dataset.speed = value;
+  speeds.append(choice);
+});
+function syncSpeeds() {
+  [...speeds.children].forEach((choice) =>
+    choice.setAttribute("aria-pressed", String(Number(choice.dataset.speed) === state.speed)),
+  );
+}
+const caption = el("p", "caption");
+caption.setAttribute("aria-live", "polite");
+const controls = el("div", "controls");
+controls.append(
+  button("⏮", "Back to the whole path", () => stopAt(-1)),
+  button("◀", "Previous step (←)", () => stopAt(state.step - 1)),
+  play,
+  button("▶", "Next step (→)", () => stopAt(state.step + 1)),
+  range,
+  count,
+  speeds,
+);
+$("player").append(caption, controls);
+
+function setPlaying(playing) {
+  state.playing = playing;
+  clearTimeout(state.timer);
+  play.textContent = playing ? "❚❚ Pause" : "▶ Play";
+}
+
+function schedule() {
+  state.timer = setTimeout(() => {
+    if (state.step >= state.story.steps.length - 1) return setPlaying(false);
+    go(state.step + 1);
+    schedule();
+  }, stepMs());
+}
+
+function stopAt(step) {
+  setPlaying(false);
+  go(step);
+}
+
+function go(step) {
+  const { story } = state;
+  if (!story) return;
+  state.step = Math.min(Math.max(step, -1), story.steps.length - 1);
+  range.max = String(story.steps.length);
+  range.value = String(state.step + 1);
+  count.textContent = `${state.step + 1} / ${story.steps.length}`;
+  caption.textContent =
+    state.step < 0
+      ? `The whole path of ${story.node.raise.error}: ${OUTCOMES[story.outcome].label} in ${story.end.fn.name}.`
+      : story.steps[state.step].caption;
+  paint(true);
+  [...$("story").querySelectorAll("li[data-step]")].forEach((item) => {
+    item.dataset.on = String(Number(item.dataset.step) === state.step);
+  });
+}
+
+/* ── Panels ────────────────────────────────────────────────────── */
+
+function select(story) {
+  setPlaying(false);
+  state.story = story || null;
+  state.step = -1;
+  state.collapsed.clear();
+  [...$("errors").querySelectorAll("button")].forEach((item) =>
+    item.setAttribute("aria-pressed", String(item.story === state.story)),
+  );
+  draw();
+  fit(0.6);
+  tellStory();
+  syncPlayer();
+  go(-1);
+}
+
+function syncPlayer() {
+  $("player").hidden = !state.animation || !state.story;
+}
+
+function listErrors() {
+  const panel = $("errors");
+  const item = (story, title, detail, outcome) => {
+    const entry = button("", title, () => select(story), "error-item");
+    entry.story = story;
+    entry.append(el("span", "error-name", title), el("span", "error-where", detail));
+    if (outcome) entry.append(el("span", `badge badge-${outcome}`, OUTCOMES[outcome].label));
+    return entry;
+  };
+  panel.append(el("h2", "", "Errors"));
+  panel.append(item(null, "Whole tree", `${stories.length} error paths`));
+  const paths = new Map();
+  stories.forEach(({ node }) => {
+    const key = `${node.fn.id}:${node.raise.line}`;
+    paths.set(key, (paths.get(key) || 0) + 1);
+  });
+  stories.forEach((story) => {
+    const { fn, raise } = story.node;
+    let entry = story.node;
+    while (entry.parent) entry = entry.parent;
+    const many = paths.get(`${fn.id}:${raise.line}`) > 1;
+    const from = many ? ` via ${story.node.parent.parent?.fn.name || entry.fn.name}` : "";
+    panel.append(
+      item(story, raise.error, `${basename(fn.file)}:${raise.line}${from}`, story.outcome),
+    );
+  });
+
+  const lost = swallowingHandlers(graph);
+  if (!lost.length) return;
+  panel.append(el("h2", "", "Handlers that drop errors"));
+  lost.forEach(({ fn, clause }) => {
+    const row = el("div", "lost-item");
+    row.append(
+      codeLink(fn.file, clause.line, 1, `${words.handler} ${clause.types.join(" | ") || "all"}`),
+      el("span", "error-where", `${fn.name}, ${basename(fn.file)}:${clause.line}`),
+    );
+    panel.append(row);
+  });
+}
+
+function tellStory() {
+  const panel = $("story");
+  panel.textContent = "";
+  const { story } = state;
+  if (!story) {
+    panel.append(
+      el("h2", "", "What happens to an error"),
+      el("p", "muted", "Pick an error on the left, or click a red card, to see its way up."),
+    );
+    return;
+  }
+  panel.append(el("h2", "", `What happens to ${story.node.raise.error}`));
+  if (story.node.raise.text) panel.append(el("pre", "source", story.node.raise.text));
+  story.errors.forEach((error) => {
+    const note = (notes.errors || {})[error];
+    if (note) panel.append(el("p", "note", story.errors.length > 1 ? `${error}: ${note}` : note));
+  });
+  const steps = el("ol", "steps");
+  story.steps.forEach((entry, index) => {
+    const row = el("li");
+    row.dataset.step = index;
+    row.dataset.type = entry.type;
+    const file = entry.type === "call" && entry.from ? entry.from.fn.file : entry.node.fn.file;
+    const text = el("span", "step-text", entry.caption);
+    if (entry.note) text.append(el("span", "step-note", entry.note));
+    row.append(text, codeLink(file, entry.line), copyButton(file, entry.line));
+    row.addEventListener("click", (event) => {
+      if (!event.target.closest("a, button") && state.animation) stopAt(index);
+    });
+    steps.append(row);
+  });
+  panel.append(steps);
+}
+
+/** What the tree leaves out, so a reader can judge it: calls the parser lost, and calls the notes removed. */
+function listOpenCalls() {
+  const section = (title, detail, calls, describe) => {
+    if (!calls.length) return;
+    const details = el("details");
+    const items = el("ul", "open-list");
+    calls.forEach((call) => {
+      const row = el("li");
+      row.append(codeLink(call.from.split("#")[0], call.line), ...describe(call));
+      items.append(row);
+    });
+    details.append(el("summary", "", title), el("p", "muted", detail), items);
+    $("open-calls").hidden = false;
+    $("open-calls").append(details);
+  };
+  const plural = (n) => `${n} call${n === 1 ? "" : "s"}`;
+  const nameOf = (id) => id.split("#")[1];
+  section(
+    `${plural(graph.unresolved.length)} the parser could not follow`,
+    "These may lead to functions in this project. The tree leaves them out until the notes link them.",
+    graph.unresolved,
+    (call) => {
+      const maybe = call.candidates.map(nameOf).join(", ");
+      return [el("code", "", call.text), el("span", "muted", maybe && `maybe ${maybe}`)];
+    },
+  );
+  const cuts = notes.cuts || [];
+  section(
+    `${plural(cuts.length)} removed by the notes`,
+    "The parser saw these calls, but the notes say that errors do not travel back through them.",
+    cuts,
+    (cut) => [el("code", "", nameOf(cut.to)), el("span", "muted", cut.why)],
+  );
+}
+
+/* ── Start ─────────────────────────────────────────────────────── */
+
+function setTheme(dark) {
+  state.dark = dark;
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+}
+
+function start() {
+  setTheme(state.dark);
+  $("theme").addEventListener("click", () => {
+    setTheme(!state.dark);
+    store.set("theme", state.dark ? "dark" : "light");
+  });
+  const title = notes.title || `How errors travel in ${graph.name}`;
+  $("title").textContent = title;
+  document.title = title;
+  $("summary").textContent =
+    notes.summary ||
+    "Every call that can end in an error, from the entry points down. Click a name to open it in your editor.";
+  $("meta").textContent =
+    `${graph.functions.length} functions, ${stories.length} error paths` +
+    (forest.truncated ? `. The tree stops at ${MAX_NODES} nodes: narrow it with --error.` : "");
+
+  Object.entries(IDES).forEach(([value, { label }]) => {
+    const option = el("option", "", label);
+    option.value = value;
+    $("ide").append(option);
+  });
+  const aimAll = () => document.querySelectorAll("a.code-link").forEach(aim);
+  $("ide").value = state.ide;
+  $("ide").addEventListener("change", () => {
+    state.ide = $("ide").value;
+    store.set("ide", state.ide);
+    aimAll();
+  });
+  $("root").value = state.root;
+  $("root").addEventListener("input", () => {
+    state.root = $("root").value.trim() || graph.root;
+    store.set(`root:${graph.root}`, state.root);
+    aimAll();
+  });
+  $("animate").checked = state.animation;
+  $("animate").addEventListener("change", () => {
+    state.animation = $("animate").checked;
+    store.set("animation", state.animation ? "on" : "off");
+    syncPlayer();
+    stopAt(-1);
+  });
+
+  [
+    ["focus", "Call"],
+    ["change", "Error on its way"],
+    ["settled", "Handled"],
+  ].forEach(([mark, text]) => {
+    const item = el("li", "", text);
+    const swatch = el("i");
+    swatch.style.background = `var(--color-viz-${mark})`;
+    item.prepend(swatch);
+    $("legend").append(item);
+  });
+  $("zoom").append(
+    button("−", "Zoom out", () => zoomTo(state.zoom / 1.2)),
+    button("Fit", "Fit the tree to the screen", () => fit(0.2)),
+    button("+", "Zoom in", () => zoomTo(state.zoom * 1.2)),
+  );
+
+  document.addEventListener("keydown", (event) => {
+    if (event.metaKey || event.ctrlKey || event.altKey || $("player").hidden) return;
+    // Fields use the arrows themselves, and Space presses whatever has the focus.
+    if (event.target.closest("input:not([type=checkbox]), select")) return;
+    if (event.key === " " && event.target.closest("input, button, a, summary")) return;
+    if (event.key === " ") play.click();
+    else if (event.key === "ArrowRight") stopAt(state.step + 1);
+    else if (event.key === "ArrowLeft") stopAt(state.step - 1);
+    else return;
+    event.preventDefault();
+  });
+  window.addEventListener("resize", () => zoomTo(state.zoom));
+
+  syncSpeeds();
+  listErrors();
+  listOpenCalls();
+  const focus = graph.focus && stories.find((s) => s.node.raise.error === graph.focus);
+  select(focus || stories[0]);
+}
+
+start();
+    </script>
+  </body>
+</html>

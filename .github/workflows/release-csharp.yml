@@ -1,7 +1,7 @@
 name: Release (C# analyzers)
 
-# Publishes ErrorVisibility.Analyzers to nuget.org when a `csharp-v<version>` tag is pushed, or when
-# tag-csharp.yml dispatches it on that tag after a merge to main that bumps the version. The tag must
+# Publishes ErrorVisibility.Analyzers and the erv-tree tool (ErrorVisibility.Tree, same version) to nuget.org
+# when a `csharp-v<version>` tag is pushed, or when tag-csharp.yml dispatches it on that tag after a merge to main that bumps the version. The tag must
 # match <Version> in packages/csharp-analyzers/src/ErrorVisibility.Analyzers/ErrorVisibility.Analyzers.csproj.
 # Trusted publishing (OIDC): NuGet/login swaps the workflow's token for a short-lived API key; no API key is
 # stored. The `nuget` environment holds a NUGET_USER secret (the nuget.org profile name). See CONTRIBUTING.md.
@@ -57,8 +57,8 @@ jobs:
         with:
           project: csharp-analyzers
           targets: format-check build test package
-      - name: Check the package
-        run: test -f "dist/ErrorVisibility.Analyzers.${VERSION}.nupkg"
+      - name: Check the packages
+        run: test -f "dist/ErrorVisibility.Analyzers.${VERSION}.nupkg" && test -f "dist/ErrorVisibility.Tree.${VERSION}.nupkg"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: csharp-dist

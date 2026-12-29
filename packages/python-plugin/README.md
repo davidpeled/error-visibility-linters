@@ -73,6 +73,19 @@ broad_types = ["Exception", "BaseException"]
 
 Each rule's options are listed on its doc page.
 
+## Error tree
+
+![How a failed payment travels through the example service](https://github.com/davidpeled/error-visibility-linters/raw/main/docs/error-tree/python.png)
+
+```sh
+erv-tree src --error PaymentFailedError   # writes error-tree.html
+```
+
+Draws how errors travel through the project, as a call tree on one HTML page: play an error to watch it go up to its
+handler, and click a node to open the file, function or line in your editor. The
+[docs](https://github.com/davidpeled/error-visibility-linters/tree/main/docs/error-tree) have the options, and an AI assistant skill that also follows the calls a
+parser cannot.
+
 ## License
 
 MIT. See [LICENSE](https://github.com/davidpeled/error-visibility-linters/blob/main/packages/python-plugin/LICENSE) and [NOTICE](https://github.com/davidpeled/error-visibility-linters/blob/main/packages/python-plugin/NOTICE).

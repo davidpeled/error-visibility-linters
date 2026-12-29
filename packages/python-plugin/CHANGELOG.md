@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Minor Changes
+
+- `erv-tree`: draws how exceptions travel through a project, as a call tree on one HTML page where every node opens the file, function or line in your editor, with an optional animation. `--json` prints the same graph for an AI assistant, whose notes (`--notes`) add texts and the calls a parser cannot follow.
+
 ## 0.1.0
 
 ### Minor Changes

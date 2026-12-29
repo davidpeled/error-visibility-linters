@@ -113,6 +113,13 @@
       "errorvisibility.analyzers": {
         "type": "Project"
       },
+      "errorvisibility.tree": {
+        "type": "Project",
+        "dependencies": {
+          "ErrorVisibility.Analyzers": "[0.1.0, )",
+          "Microsoft.CodeAnalysis.CSharp": "[4.8.0, )"
+        }
+      },
       "Microsoft.CodeAnalysis.Analyzers": {
         "type": "CentralTransitive",
         "requested": "[5.13.0, )",

@@ -39,6 +39,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="ErrorVisibility.Analyzers.Tests" />
     <InternalsVisibleTo Include="ErrorVisibility.Analyzers.Bench" />
+    <InternalsVisibleTo Include="ErrorVisibility.Tree" />
   </ItemGroup>
 
   <ItemGroup>

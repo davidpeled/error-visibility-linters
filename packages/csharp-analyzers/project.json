@@ -70,7 +70,7 @@
       "parallelism": false
     },
     "package": {
-      "command": "rm -rf dist && dotnet pack src/ErrorVisibility.Analyzers -c Release --no-build -o dist && size=$(cat dist/*.nupkg | wc -c) && echo \"nupkg: ${size} bytes (budget 60000)\" && test \"$size\" -le 60000",
+      "command": "rm -rf dist && dotnet pack src/ErrorVisibility.Analyzers -c Release --no-build -o dist && dotnet pack src/ErrorVisibility.Tree -c Release --no-build -o dist && size=$(cat dist/ErrorVisibility.Analyzers.*.nupkg | wc -c) && echo \"nupkg: ${size} bytes (budget 60000)\" && test \"$size\" -le 60000",
       "options": {
         "cwd": "{projectRoot}"
       },

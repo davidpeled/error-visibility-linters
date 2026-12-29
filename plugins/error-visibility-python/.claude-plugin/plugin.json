@@ -1,7 +1,7 @@
 {
   "name": "error-visibility-python",
-  "version": "0.1.0",
-  "description": "Add flake8-error-visibility (flake8 plugin or erv-lint CLI) to a Python project and choose which rules fail the run.",
+  "version": "0.2.0",
+  "description": "Add flake8-error-visibility (flake8 plugin or erv-lint CLI) to a Python project, choose which rules fail the run, and draw how exceptions travel through the code as a clickable call tree.",
   "author": {
     "name": "David",
     "url": "https://github.com/davidpeled"

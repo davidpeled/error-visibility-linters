@@ -10,7 +10,8 @@ const root = path.resolve(import.meta.dirname, "..");
 
 /** Budgets per package, in bytes. `packed` is the .tgz users download; `unpacked` is what lands in node_modules. */
 const BUDGETS = {
-  "eslint-plugin-error-visibility": { packed: 50_000, unpacked: 200_000 },
+  // Raised from 50/200 kB for `erv-tree`: its page (52 kB, one file without dependencies) and its call graph.
+  "eslint-plugin-error-visibility": { packed: 70_000, unpacked: 290_000 },
 };
 
 /** Paths that must never be published. */

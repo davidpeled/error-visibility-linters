@@ -21,30 +21,43 @@ or `docs/architecture/csharp-analyzers.md`.
 
 ## Layout
 
-| Path                                                                 | What                                                                                                   |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `packages/eslint-plugin/src/rules/`                                  | One file per rule, registered in `src/rules/index.ts`                                                  |
-| `packages/eslint-plugin/src/utils/handlers.ts`                       | Error handlers (`catch`, promise `.catch`), log-call detection, the shared node walk                   |
-| `packages/eslint-plugin/src/utils/settings.ts`                       | `settings.errorVisibility` (loggers, log methods) and its defaults                                     |
-| `packages/eslint-plugin/tests/rules/`                                | One RuleTester suite per rule                                                                          |
-| `docs/eslint-plugin/rules/`                                          | One doc page per rule                                                                                  |
-| `packages/eslint-plugin/bench/`                                      | Rule benchmark and its baseline                                                                        |
-| `docs/architecture/`                                                 | Design docs                                                                                            |
-| `examples/typescript/ordering-service/`                              | Example service whose error handling must pass every rule (test fixture and reference)                 |
-| `examples/typescript/ordering-service-violations/`                   | One file per rule that breaks it, headed `// expect: error-visibility/<rule>`                          |
-| `scripts/`                                                           | Repo-level gates: licenses, package size, changelogs, CI affected-job selection                        |
-| `nx.json`, `project.json`, `packages/*/project.json`                 | Nx workspace: targets, their inputs (what `nx affected` diffs) and caching                             |
-| `packages/python-plugin/src/flake8_error_visibility/rules/`          | One module per rule (`ERV00N`), registered in `rules/__init__.py`                                      |
-| `packages/python-plugin/src/flake8_error_visibility/handlers.py`     | `except` clauses and log calls; `settings.py` holds the defaults and `[tool.error-visibility]` loading |
-| `packages/python-plugin/tests/`                                      | pytest: one suite per rule in `rules/`, plus settings, CLI, plugin, examples                           |
-| `docs/python-plugin/`                                                | `getting-started.md` and one doc page per rule                                                         |
-| `examples/python/`                                                   | Same ordering service and violations for Python (`# expect: ERV00N`)                                   |
-| `packages/csharp-analyzers/src/ErrorVisibility.Analyzers/Rules/`     | One class per rule (`ERV00N`), listed in `RuleRegistry.cs`                                             |
-| `packages/csharp-analyzers/src/ErrorVisibility.Analyzers/Handler.cs` | `catch` clauses and log calls; `Settings.cs` holds the defaults and `error_visibility.*` loading       |
-| `packages/csharp-analyzers/tests/`                                   | xunit: one suite per rule in `Rules/`, plus settings, package, examples                                |
-| `docs/csharp-analyzers/`                                             | `getting-started.md` and one doc page per rule                                                         |
-| `examples/csharp/`                                                   | Same ordering service and violations for C# (`// expect: ERV00N`)                                      |
-| `.claude-plugin/marketplace.json`, `plugins/`                        | Claude Code and Copilot plugin marketplace: one setup skill per linter                                 |
+| Path                                                                 | What                                                                                                                          |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `packages/eslint-plugin/src/rules/`                                  | One file per rule, registered in `src/rules/index.ts`                                                                         |
+| `packages/eslint-plugin/src/utils/handlers.ts`                       | Error handlers (`catch`, promise `.catch`), log-call detection, the shared node walk                                          |
+| `packages/eslint-plugin/src/utils/settings.ts`                       | `settings.errorVisibility` (loggers, log methods) and its defaults                                                            |
+| `packages/eslint-plugin/tests/rules/`                                | One RuleTester suite per rule                                                                                                 |
+| `docs/eslint-plugin/rules/`                                          | One doc page per rule                                                                                                         |
+| `packages/eslint-plugin/bench/`                                      | Rule benchmark and its baseline                                                                                               |
+| `tools/error-tree/`                                                  | Source of the page `erv-tree` writes; `src/tree/`, `.../tree/` and `ErrorVisibility.Tree/` in the packages are its extractors |
+| `docs/architecture/`                                                 | Design docs                                                                                                                   |
+| `examples/typescript/ordering-service/`                              | Example service whose error handling must pass every rule (test fixture and reference)                                        |
+| `examples/typescript/ordering-service-violations/`                   | One file per rule that breaks it, headed `// expect: error-visibility/<rule>`                                                 |
+| `scripts/`                                                           | Repo-level gates: licenses, package size, changelogs, CI affected-job selection                                               |
+| `nx.json`, `project.json`, `packages/*/project.json`                 | Nx workspace: targets, their inputs (what `nx affected` diffs) and caching                                                    |
+| `packages/python-plugin/src/flake8_error_visibility/rules/`          | One module per rule (`ERV00N`), registered in `rules/__init__.py`                                                             |
+| `packages/python-plugin/src/flake8_error_visibility/handlers.py`     | `except` clauses and log calls; `settings.py` holds the defaults and `[tool.error-visibility]` loading                        |
+| `packages/python-plugin/tests/`                                      | pytest: one suite per rule in `rules/`, plus settings, CLI, plugin, examples                                                  |
+| `docs/python-plugin/`                                                | `getting-started.md` and one doc page per rule                                                                                |
+| `examples/python/`                                                   | Same ordering service and violations for Python (`# expect: ERV00N`)                                                          |
+| `packages/csharp-analyzers/src/ErrorVisibility.Analyzers/Rules/`     | One class per rule (`ERV00N`), listed in `RuleRegistry.cs`                                                                    |
+| `packages/csharp-analyzers/src/ErrorVisibility.Analyzers/Handler.cs` | `catch` clauses and log calls; `Settings.cs` holds the defaults and `error_visibility.*` loading                              |
+| `packages/csharp-analyzers/tests/`                                   | xunit: one suite per rule in `Rules/`, plus settings, package, examples                                                       |
+| `docs/csharp-analyzers/`                                             | `getting-started.md` and one doc page per rule                                                                                |
+| `examples/csharp/`                                                   | Same ordering service and violations for C# (`// expect: ERV00N`)                                                             |
+| `.claude-plugin/marketplace.json`, `plugins/`                        | Claude Code and Copilot plugin marketplace: a setup and a `visualize-errors-*` skill per linter                               |
+
+## Rules when editing the error tree (`erv-tree`)
+
+- The page's source is `tools/error-tree/`. Run `npm run build:error-tree` after a change and commit the three
+  copies; never edit a copy. `workspace:error-tree` checks them and runs the page's tests.
+- The extractors are `packages/eslint-plugin/src/tree/`, `packages/python-plugin/src/flake8_error_visibility/tree/` and
+  `packages/csharp-analyzers/src/ErrorVisibility.Tree/`. They write one graph format, take the same options and read
+  the same notes (`tools/error-tree/README.md`): change all three together.
+- They read syntax only. A call the code does not settle goes in `unresolved`; never guess.
+- When options, the graph or the notes change, update `docs/error-tree/README.md` and the three
+  `visualize-errors-*` skills. The skills differ only in language details; keep the rest the same.
+- `ErrorVisibility.Tree` has the same `<Version>` as `ErrorVisibility.Analyzers`; bump both.
 
 ## Rules when editing this repo
 
@@ -115,7 +128,7 @@ or `docs/architecture/csharp-analyzers.md`.
 - `release.yml`: Changesets version PR, then npm publish of `eslint-plugin-error-visibility` with provenance (trusted publishing, `npm` environment). See CONTRIBUTING.md.
 - `release-python.yml`: on a `python-v*` tag, runs the Nx checks, builds and publishes `flake8-error-visibility` to PyPI (trusted publishing, `pypi` environment).
 - `tag-csharp.yml`: on a push to main that bumps the C# `<Version>`, creates the `csharp-v<version>` tag and dispatches `release-csharp.yml` on it.
-- `release-csharp.yml`: on a `csharp-v*` tag (pushed or dispatched), runs the Nx checks, packs and publishes `ErrorVisibility.Analyzers` to nuget.org (trusted publishing, `nuget` environment, `NUGET_USER` secret).
+- `release-csharp.yml`: on a `csharp-v*` tag (pushed or dispatched), runs the Nx checks, packs and publishes `ErrorVisibility.Analyzers` and `ErrorVisibility.Tree` to nuget.org (trusted publishing, `nuget` environment, `NUGET_USER` secret).
 
 ## Rules when editing the AI assistant plugins
 
