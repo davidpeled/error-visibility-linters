@@ -1,7 +1,7 @@
 {
   "name": "error-visibility-eslint",
-  "version": "0.1.0",
-  "description": "Add eslint-plugin-error-visibility to a TypeScript or JavaScript project and choose how strictly its rules fail (recommended config by default).",
+  "version": "0.2.0",
+  "description": "Add eslint-plugin-error-visibility to a TypeScript or JavaScript project, choose how strictly its rules fail (recommended config by default), and draw how errors travel through the code as a clickable call tree.",
   "author": {
     "name": "David",
     "url": "https://github.com/davidpeled"

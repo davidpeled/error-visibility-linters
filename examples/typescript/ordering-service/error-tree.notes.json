@@ -1,0 +1,14 @@
+{
+  "title": "How errors travel in the ordering service",
+  "summary": "Business failures become HTTP responses in one place, the catch in createOrderServer. A bad configuration is the only error meant to stop the program.",
+  "functions": {
+    "src/http/order.server.ts#createOrderServer": "Its catch ends every request: it answers with the error's own status and code, or logs it and answers 500.",
+    "src/domain/order.service.ts#OrderService.pay": "Logs the failed payment with the order id, then rethrows, so the log says which order failed.",
+    "src/infrastructure/payment.client.ts#createPaymentClient.charge": "The only code that talks to the payment provider."
+  },
+  "errors": {
+    "PaymentFailedError": "The payment provider refused or did not answer. The network error is kept as the cause. Clients get a 502 and can retry.",
+    "OrderNotFoundError": "The order id in the URL is unknown. Clients get a 404.",
+    "ConfigError": "PORT or PAYMENT_URL is wrong. The program stops at startup, which is intended: main.ts logs it in its uncaughtException handler and exits."
+  }
+}

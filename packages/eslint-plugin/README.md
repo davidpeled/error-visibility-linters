@@ -82,6 +82,19 @@ export default [
 The codes are shared with the [Python](https://github.com/davidpeled/error-visibility-linters/tree/main/packages/python-plugin) and
 [C#](https://github.com/davidpeled/error-visibility-linters/tree/main/packages/csharp-analyzers) packages, which implement the same rules.
 
+## Error tree
+
+![How a failed payment travels through the example service](https://github.com/davidpeled/error-visibility-linters/raw/main/docs/error-tree/typescript.png)
+
+```sh
+npx erv-tree src --error PaymentFailedError   # writes error-tree.html
+```
+
+Draws how errors travel through the project, as a call tree on one HTML page: play an error to watch it go up to its
+handler, and click a node to open the file, function or line in your editor. The
+[docs](https://github.com/davidpeled/error-visibility-linters/tree/main/docs/error-tree) have the options, and an AI assistant skill that also follows the calls a
+parser cannot.
+
 ## Performance
 
 The rules walk each error handler's body once per lint run (the walk is shared by every rule), and nothing else.

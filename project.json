@@ -8,10 +8,11 @@
       "inputs": ["default", { "externalDependencies": ["prettier"] }]
     },
     "lint": {
-      "command": "eslint eslint.config.js scripts --max-warnings 0",
+      "command": "eslint eslint.config.js scripts tools --max-warnings 0",
       "inputs": [
         "{workspaceRoot}/eslint.config.js",
         "{workspaceRoot}/scripts/**/*",
+        "{workspaceRoot}/tools/**/*",
         "{workspaceRoot}/tsconfig.base.json",
         "{workspaceRoot}/package-lock.json",
         "sharedGlobals"
@@ -33,6 +34,21 @@
       "command": "node scripts/check-licenses.mjs",
       "cache": true,
       "inputs": ["{workspaceRoot}/scripts/check-licenses.mjs", "{workspaceRoot}/package-lock.json"]
+    },
+    "error-tree": {
+      "commands": [
+        "node scripts/build-error-tree.mjs --check",
+        "node --test \"tools/error-tree/*.test.js\""
+      ],
+      "options": { "parallel": false },
+      "cache": true,
+      "inputs": [
+        "{workspaceRoot}/scripts/build-error-tree.mjs",
+        "{workspaceRoot}/tools/error-tree/**/*",
+        "{workspaceRoot}/packages/eslint-plugin/assets/error-tree.html",
+        "{workspaceRoot}/packages/python-plugin/src/flake8_error_visibility/error_tree.html",
+        "{workspaceRoot}/packages/csharp-analyzers/src/ErrorVisibility.Tree/error-tree.html"
+      ]
     },
     "marketplace": {
       "command": "node scripts/check-marketplace.mjs",

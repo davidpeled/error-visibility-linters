@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- `erv-tree`: a dotnet tool, because an analyzer package cannot carry a command. Released with the analyzers. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- Runs on the .NET 8 runtime and every newer one, like the analyzers. -->
+    <TargetFramework>net8.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <RootNamespace>ErrorVisibility.Tree</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>erv-tree</ToolCommandName>
+    <PackageId>ErrorVisibility.Tree</PackageId>
+    <!-- The same version as ErrorVisibility.Analyzers: one tag releases both (PackageTests checks it). -->
+    <Version>0.1.0</Version>
+    <Description>erv-tree: draws how exceptions travel through a C# project, as a call tree on one HTML page where every node opens the file, method or line in your editor. Reads syntax only, no build needed. The companion of ErrorVisibility.Analyzers.</Description>
+    <PackageTags>exceptions;error-handling;call-tree;visualization;roslyn;csharp;dotnet;dotnet-tool</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/davidpeled/error-visibility-linters/tree/main/docs/error-tree#readme</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/davidpeled/error-visibility-linters</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../ErrorVisibility.Analyzers/ErrorVisibility.Analyzers.csproj" />
+    <InternalsVisibleTo Include="ErrorVisibility.Analyzers.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Generated from tools/error-tree by `npm run build:error-tree`. -->
+    <EmbeddedResource Include="error-tree.html" LogicalName="error-tree.html" />
+    <None Include="../../README.md" Pack="true" PackagePath="" Visible="false" />
+    <None Include="../../LICENSE" Pack="true" PackagePath="" Visible="false" />
+    <None Include="../../NOTICE" Pack="true" PackagePath="" Visible="false" />
+  </ItemGroup>
+
+</Project>

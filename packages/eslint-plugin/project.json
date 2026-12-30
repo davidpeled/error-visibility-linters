@@ -13,6 +13,7 @@
     ],
     "published": [
       "{projectRoot}/src/**/*",
+      "{projectRoot}/assets/**/*",
       "{projectRoot}/package.json",
       "{projectRoot}/tsconfig.build.json",
       "{projectRoot}/README.md",
@@ -21,6 +22,7 @@
     ],
     "production": [
       "{projectRoot}/src/**/*",
+      "{projectRoot}/assets/**/*",
       "{projectRoot}/package.json",
       "{projectRoot}/tsconfig.build.json",
       "toolchain"

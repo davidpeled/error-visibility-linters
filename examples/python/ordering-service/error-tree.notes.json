@@ -1,0 +1,14 @@
+{
+  "title": "How exceptions travel in the ordering service",
+  "summary": "Business failures become HTTP responses in one place, do_POST. A bad configuration is the only exception meant to stop the program.",
+  "functions": {
+    "src/ordering/http/order_server.py#build_server.Handler.do_POST": "http.server calls this for every POST. It answers with the error's own status and code, or logs it and answers 500.",
+    "src/ordering/domain/order_service.py#OrderService.pay": "Logs the failed payment with the order id, then re-raises, so the log says which order failed.",
+    "src/ordering/infrastructure/payment_client.py#PaymentClient.charge": "The only code that talks to the payment provider."
+  },
+  "errors": {
+    "PaymentFailedError": "The payment provider refused, timed out or answered without a charge id. The original error is chained as the cause. Clients get a 502 and can retry.",
+    "OrderNotFoundError": "The order id in the URL is unknown. Clients get a 404.",
+    "ConfigError": "PORT or PAYMENT_URL is wrong. The program stops at startup, which is intended: fix the environment and start again."
+  }
+}

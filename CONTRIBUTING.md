@@ -43,16 +43,17 @@ The repo is an [Nx](https://nx.dev) workspace. Each package is an Nx project wit
 `project.json` (project `workspace`) holds the repo-wide checks. The targets have the same names in every
 language:
 
-| Target         | `workspace`            | `eslint-plugin`           | `python-plugin`        | `csharp-analyzers`             |
-| -------------- | ---------------------- | ------------------------- | ---------------------- | ------------------------------ |
-| `format-check` | Prettier, whole repo   |                           | `ruff format --check`  | `dotnet format`                |
-| `lint`         | ESLint on `scripts/`   | ESLint (zero warnings)    | `ruff check`           |                                |
-| `typecheck`    |                        | `tsc`, plugin and example | `mypy`, plugin/example |                                |
-| `build`        |                        | `tsc` to `dist/`          |                        | `dotnet build` (incl. example) |
-| `test`         |                        | Vitest + coverage         | pytest + coverage      | xunit + coverage               |
-| `package`      |                        | npm pack size budget      | `uv build`, size       | `dotnet pack`, size            |
-| `bench`        |                        | rule benchmark            | rule benchmark         | rule benchmark                 |
-| `changelogs`   | `check-changelogs.mjs` |                           |                        |                                |
+| Target         | `workspace`                    | `eslint-plugin`           | `python-plugin`        | `csharp-analyzers`             |
+| -------------- | ------------------------------ | ------------------------- | ---------------------- | ------------------------------ |
+| `format-check` | Prettier, whole repo           |                           | `ruff format --check`  | `dotnet format`                |
+| `lint`         | ESLint on `scripts/`, `tools/` | ESLint (zero warnings)    | `ruff check`           |                                |
+| `typecheck`    |                                | `tsc`, plugin and example | `mypy`, plugin/example |                                |
+| `build`        |                                | `tsc` to `dist/`          |                        | `dotnet build` (incl. example) |
+| `test`         |                                | Vitest + coverage         | pytest + coverage      | xunit + coverage               |
+| `package`      |                                | npm pack size budget      | `uv build`, size       | `dotnet pack`, size            |
+| `bench`        |                                | rule benchmark            | rule benchmark         | rule benchmark                 |
+| `changelogs`   | `check-changelogs.mjs`         |                           |                        |                                |
+| `error-tree`   | page tests, copies up to date  |                           |                        |                                |
 
 ```sh
 npx nx run python-plugin:test                    # one target of one package
@@ -231,7 +232,7 @@ repository settings (optionally with required reviewers). No API token is needed
 
 ### C# analyzers release
 
-Changesets does not handle NuGet either. To release `ErrorVisibility.Analyzers`:
+Changesets does not handle NuGet either. To release `ErrorVisibility.Analyzers` and `ErrorVisibility.Tree` (one version, one tag):
 
 1. In a PR, bump `<Version>` in
    `packages/csharp-analyzers/src/ErrorVisibility.Analyzers/ErrorVisibility.Analyzers.csproj` and, in
@@ -245,7 +246,8 @@ Changesets does not handle NuGet either. To release `ErrorVisibility.Analyzers`:
    entry for it, runs the checks, packs, and pushes to nuget.org with trusted publishing.
 
 One-time setup: on nuget.org, add a trusted publishing policy (account menu > Trusted Publishing) with owner
-`davidpeled`, repository `error-visibility-linters`, workflow `release-csharp.yml`, environment `nuget` and package `ErrorVisibility.Analyzers`.
+`davidpeled`, repository `error-visibility-linters`, workflow `release-csharp.yml`, environment `nuget` and packages `ErrorVisibility.Analyzers` and
+`ErrorVisibility.Tree`. A policy that names only the analyzers has to be extended before the first release with the tool.
 In the repository settings, create the `nuget` environment (optionally with required reviewers) with a
 `NUGET_USER` secret holding your nuget.org profile name (not your email); the environment requires your approval and only accepts `csharp-v*` tags. No API key is stored: `NuGet/login`
 exchanges the workflow's OIDC token for a short-lived one.

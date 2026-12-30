@@ -1,0 +1,31 @@
+{
+  "title": "How exceptions travel in the ordering service",
+  "summary": "Business failures become HTTP responses in one place, the error middleware. A bad configuration is the only exception meant to stop the program.",
+  "functions": {
+    "Http/ErrorHandlerMiddleware.cs#ErrorHandlerMiddleware.InvokeAsync": "Runs around every request. It answers with the exception's own status and code, or logs it and answers 500.",
+    "Domain/OrderService.cs#OrderService.PayAsync": "Logs the failed payment with the order id, then rethrows, so the log says which order failed.",
+    "Infrastructure/PaymentClient.cs#PaymentClient.ChargeAsync": "The only code that talks to the payment provider."
+  },
+  "errors": {
+    "PaymentFailedException": "The payment provider refused or did not answer. The HTTP error is kept as the inner exception. Clients get a 502 and can retry.",
+    "OrderNotFoundException": "The order id in the URL is unknown. Clients get a 404.",
+    "ConfigException": "PORT or PAYMENT_URL is wrong. The program stops at startup, which is intended: fix the environment and start again.",
+    "InvalidOperationException": "The provider answered 200 without a charge id. This is not an AppException, so it is logged as a bug and answered with 500."
+  },
+  "links": [
+    {
+      "from": "Http/ErrorHandlerMiddleware.cs#ErrorHandlerMiddleware.InvokeAsync",
+      "line": 19,
+      "to": "Http/OrderEndpoints.cs#OrderEndpoints.Map",
+      "why": "next is the rest of the ASP.NET pipeline: Program.cs registers this middleware before the endpoints that Map adds."
+    }
+  ],
+  "cuts": [
+    {
+      "from": "Program.cs#<top level>",
+      "line": 24,
+      "to": "Http/OrderEndpoints.cs#OrderEndpoints.Map",
+      "why": "Map only registers the endpoints. Their code runs later, inside the middleware."
+    }
+  ]
+}

@@ -13,6 +13,9 @@ public partial class PackageTests
     [GeneratedRegex(@"^\| (ERV\d{3}) \| \[([a-z-]+)\]", RegexOptions.Multiline)]
     private static partial Regex ReadmeRow();
 
+    [GeneratedRegex(@"<Version>([^<]+)</Version>")]
+    private static partial Regex ProjectVersion();
+
     [Fact]
     public void Codes_and_names_are_unique_and_ordered()
     {
@@ -56,6 +59,15 @@ public partial class PackageTests
             var tests = Repo.PathTo("packages", "csharp-analyzers", "tests", "ErrorVisibility.Analyzers.Tests", "Rules", rule.GetType().Name + "Tests.cs");
             Assert.True(File.Exists(tests), $"missing {tests}");
         }
+    }
+
+    [Fact]
+    public void The_tree_tool_has_the_version_of_the_analyzers()
+    {
+        Assert.Equal(VersionOf("ErrorVisibility.Analyzers"), VersionOf("ErrorVisibility.Tree"));
+
+        static string VersionOf(string name) =>
+            ProjectVersion().Match(File.ReadAllText(Repo.PathTo("packages", "csharp-analyzers", "src", name, name + ".csproj"))).Groups[1].Value;
     }
 
     [Fact]

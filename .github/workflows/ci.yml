@@ -60,11 +60,12 @@ jobs:
             base=""
           fi
           echo "base=${base}" >> "$GITHUB_OUTPUT"
-      # Format (Prettier, whole repo), lint of the repo scripts, changelog shapes, plugin marketplace.
+      # Format (Prettier, whole repo), lint of the repo scripts, changelog shapes, plugin marketplace, and the
+      # error tree page: its tests, and that the copy in every package is up to date.
       - uses: ./.github/actions/nx
         with:
           project: workspace
-          targets: format-check lint changelogs marketplace
+          targets: format-check lint changelogs marketplace error-tree
           base: ${{ steps.base.outputs.base }}
       - name: Decide which package jobs run
         id: affected
